@@ -4,7 +4,7 @@
 
 ## 构建
 
-`build_mingw.bat`，使用 `F:\Tools\App\mingw64` 的 MinGW-w64 静态链接。
+`build_mingw.bat`
 
 ## 安装
 
