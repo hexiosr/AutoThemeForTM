@@ -1,5 +1,5 @@
 # 基于[TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)开发的自动深浅色插件
-按固定时间或日出日落自动切换 Windows 深浅色主题。任务栏显示当前主题，点击立即切换（单击/双击/不切换可设）。
+固定时间或日出日落自动切换 Windows 深浅色主题。任务栏显示当前主题，点击立即切换（单击/双击/不切换可设）
 
 ![任务栏显示效果](docs/Settings.png)
 
