@@ -1,4 +1,4 @@
-// Http.cpp - WinHTTP 同步请求
+// Http.cpp - WinHTTP 同步 GET
 #include "pch.h"
 #include <winhttp.h>
 #include "Http.h"
@@ -6,9 +6,7 @@
 
 namespace Http {
 
-bool Request(const std::wstring& method, const std::string& url,
-             const std::string& extraHeaders, const std::string& body,
-             Response& res, int timeoutMs) {
+bool Get(const std::string& url, Response& res, int timeoutMs) {
     res = Response{};
     if (url.empty()) return false;
 
@@ -39,7 +37,7 @@ bool Request(const std::wstring& method, const std::string& url,
     HINTERNET conn = WinHttpConnect(session, host, (INTERNET_PORT)uc.nPort, 0);
     HINTERNET req = nullptr;
     if (conn) {
-        req = WinHttpOpenRequest(conn, method.c_str(), target.c_str(), NULL,
+        req = WinHttpOpenRequest(conn, L"GET", target.c_str(), NULL,
                                  WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
                                  uc.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0);
     }
@@ -49,14 +47,8 @@ bool Request(const std::wstring& method, const std::string& url,
         return false;
     }
 
-    if (!extraHeaders.empty())
-        WinHttpAddRequestHeaders(req, Utf8ToWide(extraHeaders).c_str(), (DWORD)-1L,
-                                 WINHTTP_ADDREQ_FLAG_ADD);
-
-    BOOL sent = WinHttpSendRequest(
-        req, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
-        body.empty() ? WINHTTP_NO_REQUEST_DATA : (LPVOID)body.data(),
-        (DWORD)body.size(), (DWORD)body.size(), 0);
+    BOOL sent = WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
+                                   WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
     if (!sent || !WinHttpReceiveResponse(req, NULL)) {
         failed = true;
     }

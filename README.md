@@ -3,6 +3,15 @@
 
 ![任务栏显示效果](docs/Settings.png)
 
+## 构建
+
+用 Visual Studio 的「使用 C++ 的桌面开发」工作负载（含 Windows SDK），然后运行：
+
+```
+build.bat
+```
+
+产物在 `bin\Release\x64\AutoTheme.dll`。
 
 ## 安装
 

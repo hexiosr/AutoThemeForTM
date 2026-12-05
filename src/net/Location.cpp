@@ -58,7 +58,7 @@ bool JsonString(const std::string& s, const char* key, std::string& out) {
 
 bool HttpOk(const std::string& url, std::string& body) {
     Http::Response res;
-    if (!Http::Request(L"GET", url, "", "", res, 6000)) return false;
+    if (!Http::Get(url, res, 6000)) return false;
     if (!res.transportOk || res.status != 200) return false;
     if (res.body.find("\"success\":false") != std::string::npos) return false;
     if (res.body.find("\"error\":") != std::string::npos) return false;
