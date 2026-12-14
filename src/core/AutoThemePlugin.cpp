@@ -189,7 +189,7 @@ const wchar_t* CAutoThemePlugin::GetInfo(PluginInfoIndex index) {
     case TMI_DESCRIPTION: return L"按固定时间或日出日落自动切换系统深浅色主题";
     case TMI_AUTHOR:      return L"ziphooo";
     case TMI_COPYRIGHT:   return L"© 2026 ziphooo";
-    case TMI_VERSION:     return L"0.1.0";
+    case TMI_VERSION:     return L"0.1.1";
     case TMI_URL:         return L"https://github.com/hexiosr/AutoThemeForTM";
     default:              return L"";
     }
@@ -301,7 +301,7 @@ void CAutoThemePlugin::Tick(const ThemeConfig& cfgIn) {
     const long long now = (long long)time(nullptr);
 
     if (cfg.mode == 2) {
-        SetTooltip(L"自动切换已关闭" + ClickHint());
+        SetTooltip(L"自动切换已关闭｜右键菜单「设置」可开启" + ClickHint());
         return;
     }
 

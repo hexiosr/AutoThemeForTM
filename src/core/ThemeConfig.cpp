@@ -6,6 +6,9 @@ namespace {
 
 constexpr int kDefaultStart = 19 * 60;
 constexpr int kDefaultEnd = 7 * 60;
+// 未配置过的用户默认「关闭自动」：插件装上后不主动改系统主题，
+// 需要用户在设置里选择「固定时间」或「日出日落」才开始自动切换。
+constexpr int kDefaultMode = 2;
 
 std::wstring ConfigFile(const std::wstring& dir) {
     if (dir.empty()) return L"AutoTheme.ini";
@@ -100,8 +103,8 @@ void ThemeConfigStore::Load() {
     const std::wstring file = FilePath();
     ThemeConfig cfg;
 
-    cfg.mode = (int)GetPrivateProfileIntW(L"Switch", L"Mode", 0, file.c_str());
-    if (cfg.mode < 0 || cfg.mode > 2) cfg.mode = 0;
+    cfg.mode = (int)GetPrivateProfileIntW(L"Switch", L"Mode", kDefaultMode, file.c_str());
+    if (cfg.mode < 0 || cfg.mode > 2) cfg.mode = kDefaultMode;
 
     wchar_t buf[128] = {};
     GetPrivateProfileStringW(L"Switch", L"DarkStart", L"19:00", buf, 128, file.c_str());
@@ -144,7 +147,7 @@ void ThemeConfigStore::Load() {
 void ThemeConfigStore::Save(const ThemeConfig& cfg) {
     std::lock_guard<std::mutex> saveLock(m_saveMutex);
     const std::wstring file = FilePath();
-    const int mode = (cfg.mode < 0 || cfg.mode > 2) ? 0 : cfg.mode;
+    const int mode = (cfg.mode < 0 || cfg.mode > 2) ? kDefaultMode : cfg.mode;
 
     WritePrivateProfileStringW(L"Switch", L"Mode",
         std::to_wstring(mode).c_str(), file.c_str());
