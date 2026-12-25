@@ -189,18 +189,16 @@ const wchar_t* CAutoThemePlugin::GetInfo(PluginInfoIndex index) {
     case TMI_DESCRIPTION: return L"按固定时间或日出日落自动切换系统深浅色主题";
     case TMI_AUTHOR:      return L"ziphooo";
     case TMI_COPYRIGHT:   return L"© 2026 ziphooo";
-    case TMI_VERSION:     return L"0.1.1";
+    case TMI_VERSION:     return L"0.2.0";
     case TMI_URL:         return L"https://github.com/hexiosr/AutoThemeForTM";
     default:              return L"";
     }
 }
 
 const wchar_t* CAutoThemePlugin::GetTooltipInfo() {
-    // 锁内拷贝到稳定缓冲：返回的指针在下次调用前一直有效，
-    // 不会被工作线程的 SetTooltip 重新分配掉
-    std::lock_guard<std::mutex> lock(m_mutex);
-    lstrcpynW(m_tooltipBuf, m_tooltip.c_str(), 256);
-    return m_tooltipBuf;
+    // 任务栏悬停时不再追加插件提示行：TrafficMonitor 只在返回非空字符串时
+    // 才把插件提示拼进任务栏 tooltip，返回空串即可去掉这行文字。
+    return L"";
 }
 
 bool CAutoThemePlugin::IsCurrentlyLight() const {

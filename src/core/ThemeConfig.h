@@ -8,6 +8,7 @@ struct ThemeConfig {
     int darkEndMin = 7 * 60;
     bool autoLocate = true;
     int clickAction = 1;       // 任务栏点击切换主题：0 不切换，1 单击，2 双击
+    int uiTheme = 0;           // 设置页外观：0 跟随系统，1 浅色，2 深色
     double lat = 0;
     double lon = 0;
     long long locateTime = 0;

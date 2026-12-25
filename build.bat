@@ -97,7 +97,7 @@ echo == [2/2] Link + check exports ==
 link /nologo /DLL /OUT:AutoTheme.dll /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /INCREMENTAL:NO ^
     AutoThemePlugin.obj ThemeConfig.obj Solar.obj ^
     Http.obj Util.obj Location.obj OptionsDlg.obj ^
-    winhttp.lib advapi32.lib user32.lib gdi32.lib ole32.lib shell32.lib
+    winhttp.lib advapi32.lib user32.lib gdi32.lib gdiplus.lib ole32.lib shell32.lib
 if errorlevel 1 exit /b 1
 
 dumpbin /exports AutoTheme.dll | findstr /C:"TMPluginGetInstance"

@@ -115,6 +115,8 @@ void ThemeConfigStore::Load() {
     if (ParseTime(buf, value)) cfg.darkEndMin = value;
 
     cfg.autoLocate = GetPrivateProfileIntW(L"Location", L"AutoLocate", 1, file.c_str()) != 0;
+    cfg.uiTheme = (int)GetPrivateProfileIntW(L"Window", L"Theme", 0, file.c_str());
+    if (cfg.uiTheme < 0 || cfg.uiTheme > 2) cfg.uiTheme = 0;
     cfg.clickAction = (int)GetPrivateProfileIntW(L"Switch", L"ClickAction", -1, file.c_str());
     if (cfg.clickAction < 0 || cfg.clickAction > 2) {
         // 兼容旧版 ClickToggle：勾选=单击切换，未勾选=不切换
@@ -159,12 +161,16 @@ void ThemeConfigStore::Save(const ThemeConfig& cfg) {
         std::to_wstring(cfg.clickAction).c_str(), file.c_str());
     WritePrivateProfileStringW(L"Location", L"AutoLocate",
         cfg.autoLocate ? L"1" : L"0", file.c_str());
+    const int uiTheme = (cfg.uiTheme < 0 || cfg.uiTheme > 2) ? 0 : cfg.uiTheme;
+    WritePrivateProfileStringW(L"Window", L"Theme",
+        std::to_wstring(uiTheme).c_str(), file.c_str());
 
     WriteLocation(file, cfg.lat, cfg.lon, cfg.city, cfg.locateTime);
 
     std::lock_guard<std::mutex> lock(m_mutex);
     m_cfg = cfg;
     m_cfg.mode = mode;
+    m_cfg.uiTheme = uiTheme;
 }
 
 void ThemeConfigStore::UpdateLocation(double lat, double lon, const std::wstring& city,
