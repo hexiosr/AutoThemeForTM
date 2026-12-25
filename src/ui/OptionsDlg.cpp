@@ -2289,7 +2289,7 @@ bool FontFaceInstalled(const wchar_t* face) {
 
 void ComputeLayout() {
     Layout& L = g_lay;
-    L.w = S(500);
+    L.w = S(540);   // 留出底栏外观分段宽度，避免「跟随系统」文字顶到胶囊边
     L.h = S(506);
     L.margin = S(20);
     L.title_h = S(46);
@@ -2602,6 +2602,10 @@ void RestoreForegroundWindow(HWND target) {
 bool COptionsDlg::Show(HWND hParent, CAutoThemePlugin* plugin) {
     // 打开设置页之前的前台窗口：关闭后要还给它（见上方说明）
     HWND prevFg = GetForegroundWindow();
+    // 从任务栏右键菜单进入时，这里的前台已经是任务栏窗口/弹出菜单（不可还原）。
+    // 用户真正在用的窗口必须在创建设置窗口之前从 Z 序里记下来：关窗时系统会先把别的
+    // 窗口激活到 Z 序顶部，事后再扫描就会把前台还给错误的应用。
+    HWND fallbackApp = IsRestorableForeground(prevFg) ? nullptr : FindTopAppWindow();
     HINSTANCE hInst = hParent
         ? (HINSTANCE)GetWindowLongPtrW(hParent, GWLP_HINSTANCE)
         : GetModuleHandleW(nullptr);
@@ -2633,7 +2637,7 @@ bool COptionsDlg::Show(HWND hParent, CAutoThemePlugin* plugin) {
         wchar_t title[16]{};
     } tmpl;
     tmpl.tpl.style = kDlgStyle;
-    tmpl.tpl.cx = 460;
+    tmpl.tpl.cx = 500;
     tmpl.tpl.cy = 506;
     lstrcpynW(tmpl.title, L"自动深浅色", 16);
 
@@ -2739,8 +2743,9 @@ bool COptionsDlg::Show(HWND hParent, CAutoThemePlugin* plugin) {
     // 关闭后把前台还给打开设置页之前正在用的窗口（而不是对任务栏子窗口 SetForegroundWindow，
     // 那会把整个任务栏提到前台，用户看到的就是「关掉设置后自动切换到了别的窗口」）。
     {
-        HWND restore = IsRestorableForeground(prevFg) ? prevFg : FindTopAppWindow();
-        if (!restore && hParent && IsWindow(hParent)) restore = hParent;
+        HWND restore = IsRestorableForeground(prevFg) ? prevFg
+                     : (IsRestorableForeground(fallbackApp) ? fallbackApp : FindTopAppWindow());
+        if (!restore && hParent && IsRestorableForeground(hParent)) restore = hParent;
         RestoreForegroundWindow(restore);
     }
     if (gm == 0) PostQuitMessage((int)msg.wParam);
