@@ -3,7 +3,7 @@
 #include "pch.h"
 
 struct ThemeConfig {
-    int mode = 0;              // 0 固定时间，1 日出日落，2 关闭自动
+    int mode = 2;              // 0 固定时间，1 日出日落，2 关闭自动（默认：未配置前不自动切换）
     int darkStartMin = 19 * 60;
     int darkEndMin = 7 * 60;
     bool autoLocate = true;
